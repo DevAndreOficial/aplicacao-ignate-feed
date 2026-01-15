@@ -11,16 +11,23 @@ interface Author {
     avatar_url: string;
 }
 
-interface PostProps {
-    author: Author;
-    content: {
-        type: 'paragraph' | 'link';
-        content: string;
-    }[];
-    publishedAt: Date;
+export interface PostType {
+  id: number;
+  author: Author;
+  content: {
+    type: 'paragraph' | 'link';
+    content: string;
+  }[];
+  publishedAt: Date;
 }
 
-export function Post({ author, content, publishedAt }: PostProps) {
+interface PostProps {
+    post: PostType;
+}
+
+
+
+export function Post({ post }: PostProps) {
     const [coments, setComents] = useState([
         "Post muito bacana, hein?!",
     ]);
@@ -38,35 +45,40 @@ export function Post({ author, content, publishedAt }: PostProps) {
         minute: '2-digit',
     });
     */
-   /*
-   const dateFormatted = Intl.DateTimeFormat('pt-BR', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-   }).format(publishedAt);
-   */
+    /*
+    const dateFormatted = Intl.DateTimeFormat('pt-BR', {
+         day: '2-digit',
+         month: 'long',
+         year: 'numeric',
+         hour: '2-digit',
+         minute: '2-digit',
+    }).format(publishedAt);
+    */
 
-   const dateFormatted = format(publishedAt, "d 'de' LLLL 'às' HH:mm'h'", {
-    locale: ptBR,
-   });
+    const dateFormatted = format(post.publishedAt, "d 'de' LLLL 'às' HH:mm'h'", {
+        locale: ptBR,
+    });
 
-    const publishedDateRelativeToNow = formatDistanceToNow(publishedAt, {
+    const publishedDateRelativeToNow = formatDistanceToNow(post.publishedAt, {
         locale: ptBR,
         addSuffix: true,
     });
 
-    function hendleAddComent(event: FormEvent) {
+    function handleAddComent(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        //console.log(event.target.coment.value);
+        // Cast do target para HTMLFormElement
+        const form = event.target as HTMLFormElement;
 
-        const newComentText = event.target.coment.value;
+        // Acessa o input pelo name
+        const input = form.elements.namedItem('coment') as HTMLInputElement;
+
+        const newComentText = input.value;
 
         setComents([...coments, newComentText]);
         setNewComentText('');
     }
+
 
     function hendleNewComentChange(event: ChangeEvent<HTMLTextAreaElement>) {
         event.target.setCustomValidity('');
@@ -81,7 +93,7 @@ export function Post({ author, content, publishedAt }: PostProps) {
         const comentsWithoutDeletedOne = coments.filter(coment => {
             return coment !== comentToDelete;
         });
-        
+
         setComents(comentsWithoutDeletedOne);
     }
 
@@ -90,21 +102,21 @@ export function Post({ author, content, publishedAt }: PostProps) {
     return (
         <article className={styles.post}>
             <header>
-                <div className={ styles.author }>
-                    <Avatar src={ author.avatar_url } />
-                    <div className={ styles.authorInfo }>
-                        <strong>{ author.name }</strong>
-                        <span>{ author.role }</span>
+                <div className={styles.author}>
+                    <Avatar src={post.author.avatar_url} />
+                    <div className={styles.authorInfo}>
+                        <strong>{post.author.name}</strong>
+                        <span>{post.author.role}</span>
                     </div>
                 </div>
-            
-                <time title= {dateFormatted} dateTime={publishedAt.toISOString()}>
+
+                <time title={dateFormatted} dateTime={post.publishedAt.toISOString()}>
                     {publishedDateRelativeToNow}
                 </time>
             </header>
 
             <div className={styles.content}>
-                {content.map(line => {
+                {post.content.map(line => {
                     if (line.type === 'paragraph')
                         return <p key={line.content}>{line.content}</p>;
                     else if (line.type === 'link')
@@ -114,26 +126,26 @@ export function Post({ author, content, publishedAt }: PostProps) {
 
             <hr />
 
-            <form onSubmit={hendleAddComent} className={styles.comentForm}>
+            <form onSubmit={handleAddComent} className={styles.comentForm}>
                 <strong>Deixe seu feedback</strong>
-                <textarea 
+                <textarea
                     name='coment'
                     onChange={hendleNewComentChange}
                     placeholder="Deixe um comentário"
                     value={newComentText}
                     required
                     onInvalid={hendleNewComentInvalid}
-                />  
+                />
                 <footer>
                     <button type="submit" disabled={isNewCommentInput}>Publicar</button>
                 </footer>
             </form>
-            
+
             <div className={styles.comentsList}>
                 {coments.map(coment => {
                     return (
-                        
-                        <Coment 
+
+                        <Coment
                             key={coment}
                             content={coment}
                             onDeleteComent={deleteComent}
@@ -144,5 +156,5 @@ export function Post({ author, content, publishedAt }: PostProps) {
         </article>
 
 
-    )    
+    )
 }

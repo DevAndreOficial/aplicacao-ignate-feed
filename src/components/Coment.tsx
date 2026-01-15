@@ -19,7 +19,7 @@ export function Coment({ content, onDeleteComent }: ComentProps) {
 
     function hendleLikeComment() {
         //setLikeCount(likeCount + 1);
-        function updateLikeCount(state) {
+        function updateLikeCount(state: number) {
             return state + 1;
         }
         setLikeCount(updateLikeCount);
